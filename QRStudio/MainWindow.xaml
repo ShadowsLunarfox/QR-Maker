@@ -1,0 +1,178 @@
+<Window x:Class="QRStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QR Studio" Icon="Assets/QRStudio.ico" Width="1180" Height="850" MinWidth="980" MinHeight="720"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Shell}"
+        Foreground="{DynamicResource Ink}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13"
+        AllowDrop="True" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+        <Style x:Key="MutedText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="20"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Background" Value="{DynamicResource Input}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Opacity" Value="0.8"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value="0.4"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#087F79"/><Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Background" Value="{DynamicResource Input}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
+            <Setter Property="SelectionBrush" Value="#54B5AD"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Background" Value="{DynamicResource Input}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Background" Value="{DynamicResource Input}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+                <Grid>
+                    <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                        <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+                            <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Input}">
+                                <TextBlock Text="⌄" Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate></ToggleButton.Template>
+                    </ToggleButton>
+                    <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False" Margin="10,8,30,8" VerticalAlignment="Center"/>
+                    <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                        <Border Background="{DynamicResource Input}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="4"
+                                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="300">
+                            <ScrollViewer CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="8"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Margin" Value="0,9,0,9"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Padding" Value="18,12"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+                <Border x:Name="TabBody" Padding="{TemplateBinding Padding}" BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                    <ContentPresenter ContentSource="Header"/>
+                </Border>
+                <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="TabBody" Property="BorderBrush" Value="#087F79"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="28,20,28,18">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="18"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="#087F79" CornerRadius="10" Width="44" Height="44" Margin="0,0,12,0">
+                    <TextBlock Text="▦" FontSize="32" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel><TextBlock Text="QR Studio" FontSize="25" FontWeight="SemiBold"/>
+                    <TextBlock Text="设计你的连接方式" Style="{StaticResource MutedText}" FontSize="12"/></StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="UndoButton" Content="撤销" ToolTip="Ctrl+Z" Margin="0,0,6,0" Click="UndoClick"/>
+                <Button x:Name="RedoButton" Content="重做" ToolTip="Ctrl+Y" Margin="0,0,20,0" Click="RedoClick"/>
+                <ComboBox x:Name="ThemeBox" Width="108" ToolTip="界面外观"/>
+            </StackPanel>
+        </Grid>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="390"/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="14,4,14,12">
+                <TabControl>
+                    <TabItem Header="内容"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="ContentFields" Margin="8,18,8,8"/>
+                    </ScrollViewer></TabItem>
+                    <TabItem Header="设计"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="DesignFields" Margin="8,18,8,8"/>
+                    </ScrollViewer></TabItem>
+                    <TabItem Header="Logo"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="LogoFields" Margin="8,18,8,8"/>
+                    </ScrollViewer></TabItem>
+                </TabControl>
+            </Border>
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="14"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="22">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Grid><TextBlock Text="实时预览" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="SurfaceBox" Width="126" HorizontalAlignment="Right" ToolTip="预览底色，不影响导出"/></Grid>
+                        <Grid Grid.Row="1" Margin="0,20,0,18">
+                            <Border x:Name="PreviewStage" CornerRadius="12" Padding="18">
+                                <Image x:Name="PreviewImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                            <TextBlock x:Name="EmptyNote" Text="正在生成预览…" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <StackPanel Grid.Row="2">
+                            <TextBlock x:Name="DetailsText" Style="{StaticResource MutedText}" TextAlignment="Center" FontSize="12"/>
+                            <TextBlock x:Name="AdviceText" Foreground="#B67930" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="2" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="20">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="110"/><ColumnDefinition Width="12"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="导出二维码" FontWeight="SemiBold" FontSize="16"/>
+                                <TextBlock Text="所有内容均在本机处理" Style="{StaticResource MutedText}" FontSize="12"/></StackPanel>
+                            <TextBox Grid.Column="1" x:Name="SizeBox" ToolTip="尺寸：256–4096 像素"/>
+                            <ComboBox Grid.Column="3" x:Name="FormatBox"/>
+                        </Grid>
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="1.25*"/></Grid.ColumnDefinitions>
+                            <Button x:Name="CheckButton" Content="扫码检查" Click="CheckClick"/>
+                            <Button x:Name="CopyButton" Grid.Column="2" Content="复制图片" ToolTip="Ctrl+Shift+C" Click="CopyClick"/>
+                            <Button x:Name="ExportButton" Grid.Column="4" Content="导出文件" Style="{StaticResource AccentButton}" ToolTip="Ctrl+S" Click="ExportClick"/>
+                        </Grid>
+                        <TextBlock x:Name="ScanText" Style="{StaticResource MutedText}" Margin="0,12,0,0" FontSize="12" Text="尚未运行扫码检查"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="3" Margin="2,12,2,0">
+            <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}" FontSize="12" Text="准备就绪" Margin="0,0,190,0"/>
+            <TextBlock Text="C# / Windows · 离线使用" Style="{StaticResource MutedText}" FontSize="12" HorizontalAlignment="Right"/>
+        </Grid>
+    </Grid>
+</Window>
+

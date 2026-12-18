@@ -5,3 +5,8 @@ __pycache__/
 output/
 qr-maker-settings.json
 .qr-settings-*.tmp
+**/bin/
+**/obj/
+dist/
+.vs/
+*.user

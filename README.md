@@ -1,75 +1,65 @@
-# QR Maker
+﻿# QR Studio
 
-Install Python 3.10 or newer with Tkinter support, then double-click `QR.PY` to
-open QR Studio. No batch file is needed. If `.py` files open in an editor, run
-`py QR.PY` from this folder instead.
+C# + WPF 编写的 Windows 二维码设计器。双击 `dist\win-x64\QRStudio.exe` 即可使用，无需安装 Python 或 .NET。程序在本机生成图片，不上传二维码内容。
 
-When dependencies are missing, the Python launcher creates a local `.venv` and
-installs them automatically. This first setup needs an internet connection.
-Keep `QR.PY`, `requirements.txt`, and the `qr_maker` folder together.
+## 功能
 
-To export a QR code from the command line:
+- 网址、文本、Wi-Fi、联系人（vCard）、电话、邮件，支持中文和 Emoji。
+- 实时预览、六套配色、渐变、方形 / 圆角 / 圆点 / 菱形码点、定位点样式、透明背景和旋转。
+- 拖入或选择 Logo，支持完整适应、居中裁切、圆形裁切、内边距、透明度和底板。
+- PNG、真正的矢量 SVG、无损 WebP、白底 JPG，尺寸 256–4096 像素。
+- 导出前解码最终文件并比较完整内容；检查失败时可调整设计或选择继续保存。建议另用手机实际扫码测试。
+- 复制图片：剪贴板同时提供保留透明度的 PNG 和白底位图，兼容不同应用。
+- 最多 100 步撤销 / 重做、自定义模板、浅色 / 深色 / 跟随系统外观。
+
+快捷键：`Ctrl+S` 导出、`Ctrl+Shift+C` 复制图片、`Ctrl+Z` 撤销、`Ctrl+Y` 重做。
+
+设置保存在 `%LOCALAPPDATA%\QRStudio\settings.json`，Wi-Fi 密码仅保留在当前会话，不写入设置或模板。Logo 文件仍保留在原位置，请勿移走。首次启动时，如果 EXE 所在目录或当前工作目录有旧版 `qr-maker-settings.json`，会读取其中的设计、模板和外观；原文件不会被修改。
+
+WPF 窗口使用不透明绘制，避免旧版原生全窗口模糊在部分设备上的兼容性问题。
+
+## 编译和发布
+
+开发需要 Windows 和 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)。首次还原依赖需要联网。
 
 ```powershell
-py QR.PY "https://example.com" --output my-qr.png
+dotnet build QRStudio.sln -c Release
+dotnet run --project QRStudio\QRStudio.csproj
 ```
 
-Run `py QR.PY --help` for design and export options.
+生成包含 .NET 运行时的单文件 EXE：
 
-In the Design tab, use **Save current** under **Your templates** to save a look.
-Select a saved template and click **Apply** to reuse its colors, shapes, logo,
-and export options while keeping your current content. **Delete** removes it.
-Logo files stay at their original locations, so keep them available.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\publish.ps1
+# ARM64 版本：
+powershell -ExecutionPolicy Bypass -File .\publish.ps1 -Runtime win-arm64
+```
 
-The app remembers your content, design, export format, and preview surface when you
-close it. Templates and the last session are stored locally in
-`qr-maker-settings.json` beside `QR.PY` and excluded from Git.
+默认输出为 `dist\win-x64\QRStudio.exe`。分发这个 EXE 和仓库中的 `THIRD-PARTY-NOTICES.md`。首次启动时 .NET 会在临时目录展开所需的原生库。
 
-Preview updates reuse QR data and small gradient fields. Window resizing is
-throttled, and exports run separately so you can continue adjusting the design.
+运行自动验证（包括导出后扫码、Unicode 内容、Logo、设置、历史、命令行和窗口初始化）：
 
-Choose **System**, **Light**, or **Dark** under **Appearance** in the upper-right
-corner. The app remembers this preference. System mode follows the Windows app
-theme while QR Studio is running. Interface themes never change QR colors or
-exported images, and applying a design template keeps your appearance preference.
+```powershell
+dotnet run --project QRStudio.Tests\QRStudio.Tests.csproj -c Release
+```
 
-The interface uses rounded, softly tinted panels and fine glass borders.
-**Compatibility rendering** is enabled by default, including for existing
-settings that predate this option. It keeps the client area opaque and avoids
-full-window native blur, which can display incorrectly on some monitor/driver
-combinations. Light/Dark/System modes and the frosted-style colors remain.
+项目文件中的依赖版本已固定，`packages.lock.json` 记录解析结果。核心库为 [QRCoder](https://www.nuget.org/packages/QRCoder/1.9.0)、[SkiaSharp](https://www.nuget.org/packages/SkiaSharp/4.159.0)、[Svg.Skia](https://www.nuget.org/packages/Svg.Skia/5.2.5) 和 [ZXing.Net](https://www.nuget.org/packages/ZXing.Net/0.16.11)。
 
-To opt into the native
-[Desktop Acrylic backdrop](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwm_systembackdrop_type)
-on Windows 11 build 22621 or later, clear **Compatibility rendering** under
-Appearance. The choice is saved separately from design templates and undo history.
-Press **Ctrl+Shift+F12** to return to compatibility rendering. If the window
-cannot be used, launch `py QR.PY --safe-rendering` to override a saved glass
-preference. No system-wide graphics settings are changed.
+## 命令行导出
 
-Choose **URL**, **Text**, **Wi-Fi**, **Contact**, **Phone**, or **Email** in the
-content selector. Use **Details** or the **Content** tab for multiline text,
-Wi-Fi credentials, contact fields, and email subjects/messages. Content formats
-follow the [ZXing barcode conventions](https://github.com/zxing/zxing/wiki/Barcode-Contents).
-Wi-Fi passwords remain in memory for this session and are omitted from saved
-settings and design templates.
+```powershell
+.\dist\win-x64\QRStudio.exe "https://example.com" -o my-qr.png --size 1024 --verify
+.\dist\win-x64\QRStudio.exe "example.com" -o my-qr.svg --gradient Diagonal --shape Rounded
+.\dist\win-x64\QRStudio.exe --help
+```
 
-Use **Undo / Redo** or **Ctrl+Z / Ctrl+Y** to step through up to 100 edit states.
-Continuous slider adjustments and typing are grouped into one step. Presets,
-templates, logo selection, and reset can also be undone. Appearance mode is
-independent of design history.
+这是 Windows GUI 程序。PowerShell 脚本如需等待完成并读取退出码，请使用：
 
-On Windows, **Copy image** (**Ctrl+Shift+C**) copies the full selected image size
-directly to the clipboard. PNG clipboard data keeps transparency; applications
-using the standard bitmap fallback receive a white-backed image instead.
+```powershell
+$process = Start-Process .\dist\win-x64\QRStudio.exe -ArgumentList 'https://example.com', '-o', 'my-qr.png', '--verify' -Wait -PassThru
+$process.ExitCode
+```
 
-**Check scan** decodes the selected export format and compares the exact content.
-Desktop exports run this check before writing the file, including rasterizing
-SVG exports. If decoding fails, you can adjust the design or choose to save it
-anyway. A successful local check does not replace testing with your phone.
+## 保留的 Python 版本
 
-Drop a logo image anywhere in the app, or use **Choose logo**. The Logo tab
-offers **Fit**, **Center crop**, **Circle**, and an inner-padding slider. Cropping
-does not change the original image file. PNG/SVG/WebP/JPG exports use the same
-processed logo.
-
+`QR.PY`、`qr_maker/`、`tests/` 和 `requirements*.txt` 保留用于兼容和参考，不参与 C# EXE 的构建或运行。仍可使用 Python 3.10+ 执行 `py QR.PY`；其首次启动会自动准备 Python 依赖。新开发入口为 `QRStudio.sln`。
